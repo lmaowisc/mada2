@@ -1,0 +1,31 @@
+Package: mada2
+Type: Package
+Title: Meta-Analysis of Diagnostic Accuracy with Incomplete Studies
+Version: 0.1.0
+Authors@R: person("Lu", "Mao", role = c("aut", "cre"),
+                  email = "lmao@biostat.wisc.edu")
+Description: Fits the bivariate binomial-normal random-effects model for
+    meta-analysis of diagnostic accuracy to all studies, including incomplete
+    studies that report sensitivity but not specificity (such as case series)
+    or specificity but not sensitivity. The unreported results are treated as
+    missing at random and the model is fitted by maximum likelihood, so that
+    the analysis reduces to the standard bivariate model of Reitsma et al.
+    (2005) <doi:10.1016/j.jclinepi.2005.02.022> and Chu and Cole (2006)
+    <doi:10.1016/j.jclinepi.2006.06.011> when every study is complete.
+    Provides the median sensitivity and specificity, the summary receiver
+    operating characteristic curve and the area under it, measures of
+    heterogeneity, predictions of the unreported measure, and an analysis of
+    design bias in the incomplete studies. The interface follows that of the
+    'mada' package for complete studies.
+License: GPL (>= 2)
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 3.5.0)
+Imports: graphics, stats, utils
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/lmaowisc/mada2
+BugReports: https://github.com/lmaowisc/mada2/issues
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

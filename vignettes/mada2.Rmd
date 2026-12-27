@@ -1,0 +1,192 @@
+---
+title: "Meta-analysis of diagnostic accuracy with incomplete studies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meta-analysis of diagnostic accuracy with incomplete studies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4.5)
+```
+
+## Overview
+
+A meta-analysis of diagnostic accuracy needs, from each study, the two-by-two
+table of test results for patients with and without the disease. Many studies
+report only part of it. A case series, for example, enrolls only patients with
+the disease and so reports sensitivity but not specificity. The standard
+bivariate random-effects model is usually fitted to the complete studies
+alone, which discards data and can be biased when completeness is related to
+accuracy.
+
+The **mada2** package fits the bivariate model to all studies. An incomplete
+study contributes the likelihood of the counts that it reports, and the
+unreported results are treated as missing at random. The package follows the
+interface of the **mada** package for complete studies, and reduces to the
+standard bivariate model with binomial counts when every study is complete.
+
+```{r}
+library(mada2)
+```
+
+## Data
+
+The data are a data frame with one row per study and the numbers of true
+positives (`TP`), false negatives (`FN`), false positives (`FP`) and true
+negatives (`TN`), as in **mada**. A study that does not report specificity has
+`NA` in `FP` and `TN`, and a study that does not report sensitivity has `NA`
+in `TP` and `FN`.
+
+The dataset `breastimaging` contains the studies of a review of breast imaging
+in pregnant and lactating patients. We use the 23 studies of ultrasound, of
+which 16 are case series.
+
+```{r}
+us <- subset(breastimaging, modality == "Ultrasound")
+head(us[, c("study", "TP", "FN", "FP", "TN")], 10)
+```
+
+`descriptives()` gives the numbers of studies and patients by type of study,
+and the observed sensitivity and specificity of each study with confidence
+intervals.
+
+```{r}
+d <- descriptives(us)
+d$counts
+head(d$studies[, c("study", "type", "sens", "sens.low", "sens.high")], 4)
+```
+
+## Fitting the model
+
+`mada2()` fits the model to all studies by default.
+
+```{r}
+fit <- mada2(us)
+fit
+```
+
+The standard analysis of the complete studies is obtained with
+`studies = "complete"`.
+
+```{r}
+fit0 <- mada2(us, studies = "complete")
+fit0
+```
+
+The seven complete studies include only 83 of the 623 patients with cancer, so
+their interval for the median sensitivity is wide. The analysis of all studies
+is much more precise.
+
+## Summary measures
+
+`summary()` returns the estimates as a data frame, which makes them easy to
+use in further computation. Each row has the estimate, the confidence limits,
+the standard error on the scale on which the interval is computed, and the
+degrees of freedom of the $t$ quantile.
+
+```{r}
+s <- summary(fit)
+s
+```
+
+```{r}
+est <- s$estimates
+est[est$measure %in% c("sens", "spec"), ]
+```
+
+The usual extractors are available.
+
+```{r}
+coef(fit)
+confint(fit)
+logLik(fit)
+```
+
+## The summary ROC curve
+
+`sroc()` evaluates the summary ROC curve with pointwise confidence intervals,
+for example the sensitivity at 95% and 90% specificity, and `AUC()` gives the
+area under the curve.
+
+```{r}
+sroc(fit, fpr = c(0.05, 0.10))
+AUC(fit)
+```
+
+The plot method draws the curve, the summary point and the studies. The
+incomplete studies are placed at the specificity predicted by the model.
+
+```{r}
+plot(fit, xlim = c(0, 0.5), ylim = c(0.3, 1))
+plot(fit0, add = TRUE, sroclty = 2, pch = c(1, 4, 0))
+legend("bottom", lty = 1:2, bty = "n", legend = c("All studies", "Complete studies"))
+```
+
+A forest plot shows the studies by completeness with the estimated median.
+
+```{r, fig.height = 6}
+forest(fit)
+```
+
+## Predicting the unreported measure
+
+The incomplete studies contribute to the estimate of specificity through its
+correlation with sensitivity. `predict()` makes this explicit by predicting the
+sensitivity and specificity of every study from the counts that it reports.
+
+```{r}
+pr <- predict(fit)
+pr[pr$type == "sens only", c("study", "sens.obs", "spec.pred")]
+```
+
+## Design bias
+
+The assumption of missing at random fails if the incomplete studies overstate
+the measure that they report, for example because the patients of a case
+series have more advanced disease. `designbias()` refits the model with this
+bias fixed at each value of a grid, from no bias to a bound on the odds ratio,
+and reports the range of the estimates with a confidence interval that covers
+the intervals at all values.
+
+```{r}
+db <- designbias(fit, bound = 2)
+db
+db$range
+```
+
+```{r}
+plot(db, measure = "sens")
+```
+
+A single value of the bias can also be set in the fit itself.
+
+```{r}
+mada2(us, bias = 2)
+```
+
+## Studies that report only specificity
+
+The two measures play symmetric roles. Studies that report only specificity
+are entered with `NA` in `TP` and `FN`, and a dataset may contain both kinds of
+incomplete studies.
+
+```{r}
+mixed <- us
+mixed[1:2, c("TP", "FN")] <- NA
+mada2(mixed)
+```
+
+## Computation
+
+The integrals over the random effects are computed for each study by a
+trapezoidal rule on a lattice that is centred at the mode of the integrand and
+scaled by its curvature, with a spacing that keeps the error of the log
+likelihood below about $10^{-8}$. The likelihood is maximized by a
+quasi-Newton method with analytic gradients from several starting values,
+because estimates can fall on the boundary when few studies are complete. A
+scale estimated at zero, or a correlation estimated at $\pm1$, is treated as
+known in the standard errors. Confidence intervals use $t$ quantiles with
+degrees of freedom equal to the number of studies that report the measure
+minus one.
