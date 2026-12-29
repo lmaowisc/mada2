@@ -1,0 +1,9 @@
+bibentry(
+  bibtype = "Unpublished",
+  title = "Meta-analysis of diagnostic accuracy with incomplete study-level data",
+  author = c(person("Lu", "Mao"), person(c("Amy", "M."), "Fowler"),
+             person(c("Benjamin", "W."), "Weber")),
+  year = "2026",
+  note = "Manuscript",
+  header = "To cite mada2 in publications, please use:"
+)

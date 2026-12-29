@@ -50,6 +50,9 @@
 #' }
 #' `as.data.frame()` extracts `range`.
 #' @references
+#' Mao L, Fowler AM, Weber BW. Meta-analysis of diagnostic accuracy with
+#' incomplete study-level data. Manuscript.
+#'
 #' Lijmer JG, Mol BW, Heisterkamp S, et al. (1999). Empirical evidence of
 #' design-related bias in studies of diagnostic tests. *JAMA*, 282, 1061-1066.
 #' \doi{10.1001/jama.282.11.1061}

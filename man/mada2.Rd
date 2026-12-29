@@ -119,6 +119,9 @@ fit0 <- mada2(us, studies = "complete")
 summary(fit0)$estimates
 }
 \references{
+Mao L, Fowler AM, Weber BW. Meta-analysis of diagnostic accuracy with
+incomplete study-level data. Manuscript.
+
 Reitsma JB, Glas AS, Rutjes AWS, Scholten RJPM, Bossuyt PM, Zwinderman AH
 (2005). Bivariate analysis of sensitivity and specificity produces
 informative summary measures in diagnostic reviews. \emph{Journal of Clinical

@@ -18,6 +18,10 @@ under it (\code{\link[=AUC]{AUC()}}), study-specific predictions
 \code{\link[=designbias]{designbias()}} examines the sensitivity of the results to a design bias in
 the incomplete studies, and \code{\link[=descriptives]{descriptives()}} describes the primary studies.
 }
+\references{
+Mao L, Fowler AM, Weber BW. Meta-analysis of diagnostic accuracy with
+incomplete study-level data. Manuscript.
+}
 \seealso{
 Useful links:
 \itemize{

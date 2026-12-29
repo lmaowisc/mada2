@@ -12,6 +12,10 @@
 #' [designbias()] examines the sensitivity of the results to a design bias in
 #' the incomplete studies, and [descriptives()] describes the primary studies.
 #'
+#' @references
+#' Mao L, Fowler AM, Weber BW. Meta-analysis of diagnostic accuracy with
+#' incomplete study-level data. Manuscript.
+#'
 #' @useDynLib mada2, .registration = TRUE
 #' @keywords internal
 "_PACKAGE"

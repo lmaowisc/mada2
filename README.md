@@ -48,3 +48,8 @@ and a dataset may contain both kinds of incomplete studies.
 | `designbias()` | Range of the summaries under a bounded design bias of the incomplete studies |
 | `plot()`, `forest()` | Summary ROC plot and forest plot |
 | `descriptives()` | Observed sensitivity and specificity by study |
+
+## Reference
+
+Mao L, Fowler AM, Weber BW. Meta-analysis of diagnostic accuracy with
+incomplete study-level data. Manuscript.
